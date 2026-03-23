@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "QuickBoard",
+  "version": "1.0",
+  "description": "A fast and customizable local start page replacing the browser new tab.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quickboard-startpage@local.dev",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

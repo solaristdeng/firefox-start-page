@@ -1,0 +1,121 @@
+:root {
+  /* Default to dark palette; light is provided via media query, and explicit themes override below */
+  --bg: #0b0c0f;
+  --panel: #12141a;
+  --panel-2: #181b22;
+  --text: #e6e8ee;
+  --muted: #a6adbb;
+  --accent: #5b9cff;
+  --ring: #8ab4ff55;
+  --ok: #3ddc84;
+  --warn: #ffbd2e;
+  --danger: #ff5f57;
+  --visitedOpacity: .5;
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --panel-2:#f1f3f9; --text:#151923; --muted:#5c6475; --accent:#2f6df6; --ring:#2f6df633; --shadow:0 10px 30px rgba(0,0,0,.08)
+  }
+}
+
+/* Explicit theme overrides */
+body.theme-dark{
+  --bg: #0b0c0f; --panel:#12141a; --panel-2:#181b22; --text:#e6e8ee; --muted:#a6adbb; --accent:#5b9cff; --ring:#8ab4ff55; --shadow:0 10px 30px rgba(0,0,0,.35)
+}
+body.theme-light{
+  --bg:#f6f7fb; --panel:#ffffff; --panel-2:#f1f3f9; --text:#151923; --muted:#5c6475; --accent:#2f6df6; --ring:#2f6df633; --shadow:0 10px 30px rgba(0,0,0,.08)
+}
+body.theme-eink{
+  /* High-contrast, no gray boxes, no shadows/animations */
+  --bg:#ffffff; --panel:#ffffff; --panel-2:#ffffff; --text:#000000; --muted:#000000; --accent:#000000; --ring:transparent; --ok:#000000; --warn:#000000; --danger:#000000; --shadow:none;
+}
+
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg),#0b0c0f 120%);color:var(--text);font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;}
+
+/* E‑ink structural adjustments */
+body.theme-eink{background:var(--bg) !important;}
+body.theme-eink *{transition:none !important; animation:none !important; box-shadow:none !important; text-shadow:none !important; border-radius:0 !important}
+body.theme-eink .btn:hover, body.theme-eink .card:hover{transform:none}
+body.theme-eink .card, body.theme-eink .btn, body.theme-eink #q, body.theme-eink .chip, body.theme-eink dialog{border:1px solid #000}
+body.theme-eink .chip.active{background:#000;color:#fff;}
+body.theme-eink .logo{background:#fff; border:1px solid #000}
+body.theme-eink .icon, body.theme-eink .favicon{background:transparent; border:1px solid #000}
+body.theme-eink .hl{outline:2px solid #000}
+
+.wrap{max-width:1100px;margin:36px auto;padding:0 20px}
+
+header{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 70%, transparent);
+  padding-bottom:8px;z-index:10
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.2px}
+.logo{width:34px;height:34px;border-radius:12px;background:radial-gradient(circle at 30% 30%, var(--accent), #8ab4ff 60%, transparent 61%), linear-gradient(135deg, var(--panel-2), var(--panel));box-shadow:var(--shadow);display:grid;place-items:center}
+.logo span{font-size:18px}
+
+#q{flex:1;min-width:260px;border:1px solid transparent;outline:none;background:var(--panel);color:var(--text);padding:12px 14px;border-radius:14px;box-shadow:var(--shadow)}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 6px var(--ring), var(--shadow)}
+
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn{appearance:none;border:1px solid transparent;background:var(--panel);color:var(--text);padding:10px 12px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--panel-2);transform:translateY(-1px)}
+.btn-primary{background:var(--accent);border-color:transparent;color:#0b0c0f;}
+.btn-primary:hover{opacity:0.9;}
+
+.chipbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.chip{
+  appearance:none;
+  border:1px solid var(--panel-2);
+  background:var(--panel);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .2s ease;
+  font-family: inherit;
+}
+.chip:hover{background:var(--panel-2); border-color:var(--muted);}
+.chip.active{
+  background:var(--text);
+  color:var(--bg);
+  border-color:var(--text);
+  box-shadow:0 0 0 4px var(--ring);
+}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
+.card{background:var(--panel);border:1px solid transparent;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);transition:transform .08s ease,border-color .2s, opacity .2s}
+.card:hover{transform:translateY(-2px);border-color:var(--panel-2)}
+.card.visited{opacity:var(--visitedOpacity)}
+.favicon{width:24px;height:24px;border-radius:6px;background:var(--panel-2);display:grid;place-items:center;flex:none;position:relative}
+.meta{min-width:0}
+.title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.act{display:flex;gap:6px}
+.icon{width:28px;height:28px;display:grid;place-items:center;border-radius:10px;background:var(--panel-2);cursor:pointer}
+.icon:hover{outline:1px solid var(--panel-2)}
+
+.badge{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;display:none;place-items:center;background:var(--ok);color:#0b0c0f;font-weight:700;font-size:11px;box-shadow:var(--shadow)}
+.card.visited .badge{display:grid}
+
+body.no-favicons .favicon img{display:none}
+body.no-favicons .favicon::after{content:'🌐'}
+
+footer{margin:22px 0 6px;color:var(--muted);font-size:12px;text-align:center}
+
+dialog{border:none;border-radius:16px;padding:0;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);color:var(--text)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--panel-2)}
+.dlg-body{padding:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field input, .field select, .field textarea{border:1px solid transparent;background:var(--panel-2);color:var(--text);padding:10px 12px;border-radius:12px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 16px;border-top:1px solid var(--panel-2)}
+
+.kbd{font:12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:var(--panel-2);padding:2px 6px;border-radius:6px;border:1px solid #00000022}
+
+/* Highlight is shown only while searching (see JS) */
+.hl{outline:2px solid var(--accent)}

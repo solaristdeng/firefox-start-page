@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuickBoard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo" aria-hidden="true"><span>⚡</span></div> QuickBoard</div>
+      <input id="q" type="search" placeholder="Type to filter…  ( / to focus, 1–9 to open )" autocomplete="off" />
+      <div class="buttons">
+        <button class="btn" id="addBtn" title="Add (e)">＋ Add</button>
+        <button class="btn" id="exportBtn" title="Export links as JSON">Export</button>
+        <button class="btn" id="importBtn" title="Import links from JSON">Import</button>
+        <button class="btn" id="settingsBtn" title="Settings">⚙️ Settings</button>
+        <button class="btn" id="helpBtn" title="Help (?)">❓ Help</button>
+      </div>
+      <div class="chipbar" id="chipbar"></div>
+    </header>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+  </div>
+
+  <!-- Add/Edit Dialog -->
+  <dialog id="editDialog">
+    <div class="dlg-head"><strong id="dlgTitle">Add Link</strong><button class="btn" id="dlgClose">Close</button></div>
+    <form id="editForm">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" required placeholder="e.g., The New Yorker" />
+        </div>
+        <div class="field">
+          <label for="url">URL</label>
+          <input id="url" required placeholder="https://www.newyorker.com" />
+        </div>
+        <div class="field">
+          <label for="cat">Category</label>
+          <input id="cat" placeholder="e.g., News" />
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="deleteBtn" hidden>Delete</button>
+        <button type="button" class="btn" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Help Dialog -->
+  <dialog id="helpDialog">
+    <div class="dlg-head"><strong>Quick help</strong><button class="btn" id="helpClose">Close</button></div>
+    <div class="dlg-body">
+      <p><strong>Keyboard</strong></p>
+      <ul>
+        <li><span class="kbd">/</span> or <span class="kbd">s</span> — focus search</li>
+        <li><span class="kbd">1</span>…<span class="kbd">9</span> — open #n of filtered list</li>
+        <li><span class="kbd">Enter</span> — open first match</li>
+        <li><span class="kbd">e</span> — add a link</li>
+        <li><span class="kbd">?</span> — this help</li>
+      </ul>
+      <p><strong>Filter</strong>: search matches title, URL, and category. Click a category chip to filter by it.</p>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog">
+    <div class="dlg-head"><strong>Settings</strong><button class="btn" id="settingsClose">Close</button></div>
+    <form id="settingsForm">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="set_theme">Theme</label>
+          <select id="set_theme">
+            <option value="auto">Auto (System)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="eink">E‑Ink (high contrast)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set_openTarget">Mouse click opens</label>
+          <select id="set_openTarget">
+            <option value="same">Same tab</option>
+            <option value="new">New tab</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_enableVisited" /> Fade visited links until tomorrow</label>
+        </div>
+        <div class="field">
+          <label for="set_fadeOpacity">Visited fade strength (<span id="fadeVal">0.50</span>)</label>
+          <input type="range" id="set_fadeOpacity" min="0.2" max="0.9" step="0.05" />
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_showHighlight" /> Show highlight on first match while searching</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_openOnEnter" /> Pressing Enter opens first match (when not typing)</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_showFavicons" /> Show favicons</label>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="resetVisitedBtn" title="Clear today's visited marks">Reset visited today</button>
+        <button type="button" class="btn" id="settingsCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

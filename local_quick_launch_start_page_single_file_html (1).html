@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuickBoard — Local Start Page</title>
+  <style>
+    :root {
+      /* Default to dark palette; light is provided via media query, and explicit themes override below */
+      --bg: #0b0c0f;
+      --panel: #12141a;
+      --panel-2: #181b22;
+      --text: #e6e8ee;
+      --muted: #a6adbb;
+      --accent: #5b9cff;
+      --ring: #8ab4ff55;
+      --ok: #3ddc84;
+      --warn: #ffbd2e;
+      --danger: #ff5f57;
+      --visitedOpacity: .5;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root{
+        --bg:#f6f7fb; --panel:#ffffff; --panel-2:#f1f3f9; --text:#151923; --muted:#5c6475; --accent:#2f6df6; --ring:#2f6df633; --shadow:0 10px 30px rgba(0,0,0,.08)
+      }
+    }
+
+    /* Explicit theme overrides */
+    body.theme-dark{
+      --bg: #0b0c0f; --panel:#12141a; --panel-2:#181b22; --text:#e6e8ee; --muted:#a6adbb; --accent:#5b9cff; --ring:#8ab4ff55; --shadow:0 10px 30px rgba(0,0,0,.35)
+    }
+    body.theme-light{
+      --bg:#f6f7fb; --panel:#ffffff; --panel-2:#f1f3f9; --text:#151923; --muted:#5c6475; --accent:#2f6df6; --ring:#2f6df633; --shadow:0 10px 30px rgba(0,0,0,.08)
+    }
+    body.theme-eink{
+      /* High-contrast, no gray boxes, no shadows/animations */
+      --bg:#ffffff; --panel:#ffffff; --panel-2:#ffffff; --text:#000000; --muted:#000000; --accent:#000000; --ring:transparent; --ok:#000000; --warn:#000000; --danger:#000000; --shadow:none;
+    }
+
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#0b0c0f 120%);color:var(--text);font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;}
+
+    /* E‑ink structural adjustments */
+    body.theme-eink{background:var(--bg) !important;}
+    body.theme-eink *{transition:none !important; animation:none !important; box-shadow:none !important; text-shadow:none !important; border-radius:0 !important}
+    body.theme-eink .btn:hover, body.theme-eink .card:hover{transform:none}
+    body.theme-eink .card, body.theme-eink .btn, body.theme-eink #q, body.theme-eink .chip, body.theme-eink dialog{border:1px solid #000}
+    body.theme-eink .logo{background:#fff; border:1px solid #000}
+    body.theme-eink .icon, body.theme-eink .favicon{background:transparent; border:1px solid #000}
+    body.theme-eink .hl{outline:2px solid #000}
+
+    .wrap{max-width:1100px;margin:36px auto;padding:0 20px}
+
+    header{
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+      position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 70%, transparent);
+      padding-bottom:8px;z-index:10
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.2px}
+    .logo{width:34px;height:34px;border-radius:12px;background:radial-gradient(circle at 30% 30%, var(--accent), #8ab4ff 60%, transparent 61%), linear-gradient(135deg, var(--panel-2), var(--panel));box-shadow:var(--shadow);display:grid;place-items:center}
+    .logo span{font-size:18px}
+
+    #q{flex:1;min-width:260px;border:1px solid transparent;outline:none;background:var(--panel);color:var(--text);padding:12px 14px;border-radius:14px;box-shadow:var(--shadow)}
+    #q:focus{border-color:var(--accent);box-shadow:0 0 0 6px var(--ring), var(--shadow)}
+
+    .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+    .btn{appearance:none;border:1px solid transparent;background:var(--panel);color:var(--text);padding:10px 12px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{border-color:var(--panel-2);transform:translateY(-1px)}
+
+    .chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+    .chip{border:1px solid transparent;background:var(--panel-2);color:var(--text);padding:8px 10px;border-radius:999px;font-size:13px;cursor:pointer}
+    .chip.active{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
+    .card{background:var(--panel);border:1px solid transparent;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);transition:transform .08s ease,border-color .2s, opacity .2s}
+    .card:hover{transform:translateY(-2px);border-color:var(--panel-2)}
+    .card.visited{opacity:var(--visitedOpacity)}
+    .favicon{width:24px;height:24px;border-radius:6px;background:var(--panel-2);display:grid;place-items:center;flex:none;position:relative}
+    .meta{min-width:0}
+    .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .url{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .spacer{flex:1}
+    .act{display:flex;gap:6px}
+    .icon{width:28px;height:28px;display:grid;place-items:center;border-radius:10px;background:var(--panel-2);cursor:pointer}
+    .icon:hover{outline:1px solid var(--panel-2)}
+
+    .badge{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;display:none;place-items:center;background:var(--ok);color:#0b0c0f;font-weight:700;font-size:11px;box-shadow:var(--shadow)}
+    .card.visited .badge{display:grid}
+
+    body.no-favicons .favicon img{display:none}
+    body.no-favicons .favicon::after{content:'🌐'}
+
+    footer{margin:22px 0 6px;color:var(--muted);font-size:12px;text-align:center}
+
+    dialog{border:none;border-radius:16px;padding:0;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);color:var(--text)}
+    .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--panel-2)}
+    .dlg-body{padding:16px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+    .field input, .field select, .field textarea{border:1px solid transparent;background:var(--panel-2);color:var(--text);padding:10px 12px;border-radius:12px}
+    .dlg-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 16px;border-top:1px solid var(--panel-2)}
+
+    .kbd{font:12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:var(--panel-2);padding:2px 6px;border-radius:6px;border:1px solid #00000022}
+
+    /* Highlight is shown only while searching (see JS) */
+    .hl{outline:2px solid var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo" aria-hidden="true"><span>⚡</span></div> QuickBoard</div>
+      <input id="q" type="search" placeholder="Type to filter…  ( / to focus, 1–9 to open )" autocomplete="off" />
+      <div class="buttons">
+        <button class="btn" id="addBtn" title="Add (e)">＋ Add</button>
+        <button class="btn" id="exportBtn" title="Export links as JSON">Export</button>
+        <button class="btn" id="importBtn" title="Import links from JSON">Import</button>
+        <button class="btn" id="settingsBtn" title="Settings">⚙️ Settings</button>
+        <button class="btn" id="helpBtn" title="Help (?)">❓ Help</button>
+      </div>
+      <div class="chipbar" id="chipbar"></div>
+    </header>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+
+    <footer>
+      Tip: Set a global hotkey to open this page. Press <span class="kbd">?</span> for instructions.
+    </footer>
+  </div>
+
+  <!-- Add/Edit Dialog -->
+  <dialog id="editDialog">
+    <div class="dlg-head"><strong id="dlgTitle">Add Link</strong><button class="btn" id="dlgClose">Close</button></div>
+    <form id="editForm">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" required placeholder="e.g., The New Yorker" />
+        </div>
+        <div class="field">
+          <label for="url">URL</label>
+          <input id="url" required placeholder="https://www.newyorker.com" />
+        </div>
+        <div class="field">
+          <label for="cat">Category</label>
+          <input id="cat" placeholder="e.g., News" />
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="deleteBtn" hidden>Delete</button>
+        <button type="button" class="btn" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn" style="background:var(--accent);border-color:transparent">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Help Dialog -->
+  <dialog id="helpDialog">
+    <div class="dlg-head"><strong>Quick help</strong><button class="btn" id="helpClose">Close</button></div>
+    <div class="dlg-body">
+      <p><strong>Keyboard</strong></p>
+      <ul>
+        <li><span class="kbd">/</span> or <span class="kbd">s</span> — focus search</li>
+        <li><span class="kbd">1</span>…<span class="kbd">9</span> — open #n of filtered list</li>
+        <li><span class="kbd">Enter</span> — open first match</li>
+        <li><span class="kbd">e</span> — add a link</li>
+        <li><span class="kbd">?</span> — this help</li>
+      </ul>
+      <p><strong>Filter</strong>: search matches title, URL, and category. Click a category chip to filter by it.</p>
+      <hr />
+      <p><strong>Make it a hotkey</strong></p>
+      <details open>
+        <summary><strong>Windows (AutoHotkey v2)</strong></summary>
+        <p>Install AutoHotkey v2, save the HTML file somewhere, then use this script to open it with <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">Space</span>:</p>
+        <pre><code>^!Space:: {
+    ; Update the path to your file
+    file := "C:\\Users\\YOURNAME\\QuickBoard\\start.html"
+    Run '"' . file . '"'
+}</code></pre>
+        <p>Or launch in Chrome app mode (frameless window):</p>
+        <pre><code>^!Space:: {
+    chrome := "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    page := "file:///C:/Users/YOURNAME/QuickBoard/start.html"
+    Run '"' . chrome . '" --app="' . page . '"'
+}</code></pre>
+      </details>
+      <details>
+        <summary><strong>macOS (Shortcuts)</strong></summary>
+        <ol>
+          <li>Open <em>Shortcuts</em> → New Shortcut → add action <em>Open File</em> → select your <code>start.html</code>.</li>
+          <li>Click ⓘ to assign a <em>Keyboard Shortcut</em> (e.g., ⌥⌘Space) and check <em>Pin in Menu Bar</em> if desired.</li>
+        </ol>
+        <p>Or use Alfred/Raycast to create a custom action that opens the file or <code>http://localhost:8000/start.html</code>.</p>
+      </details>
+      <details>
+        <summary><strong>Linux</strong></summary>
+        <p>Serve locally or open the file with a global shortcut:</p>
+        <pre><code># Bind a custom shortcut in your DE to this command
+xdg-open /home/you/QuickBoard/start.html
+# or app mode (Chromium)
+chromium --app="file:///home/you/QuickBoard/start.html"</code></pre>
+      </details>
+      <p><strong>Optional: run via localhost</strong>. Some browsers restrict <code>file:///</code> on new tabs. You can serve this folder:
+      </p>
+      <pre><code># Python 3
+cd &lt;folder-containing-start.html&gt;
+python -m http.server 8000
+# then open http://localhost:8000/start.html</code></pre>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog">
+    <div class="dlg-head"><strong>Settings</strong><button class="btn" id="settingsClose">Close</button></div>
+    <form id="settingsForm">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="set_theme">Theme</label>
+          <select id="set_theme">
+            <option value="auto">Auto (System)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="eink">E‑Ink (high contrast)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set_openTarget">Mouse click opens</label>
+          <select id="set_openTarget">
+            <option value="same">Same tab</option>
+            <option value="new">New tab</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_enableVisited" /> Fade visited links until tomorrow</label>
+        </div>
+        <div class="field">
+          <label for="set_fadeOpacity">Visited fade strength (<span id="fadeVal">0.50</span>)</label>
+          <input type="range" id="set_fadeOpacity" min="0.2" max="0.9" step="0.05" />
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_showHighlight" /> Show highlight on first match while searching</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_openOnEnter" /> Pressing Enter opens first match (when not typing)</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="set_showFavicons" /> Show favicons</label>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="resetVisitedBtn" title="Clear today's visited marks">Reset visited today</button>
+        <button type="button" class="btn" id="settingsCancel">Cancel</button>
+        <button type="submit" class="btn" style="background:var(--accent);border-color:transparent">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORE_KEY = 'quickboard_links_v1';
+    const SETTINGS_KEY = 'quickboard_settings_v1';
+    const VISITED_PREFIX = 'quickboard_visited_';
+
+    const DEFAULT_LINKS = [
+      { id: crypto.randomUUID(), title: 'The New Yorker', url: 'https://www.newyorker.com', cat: 'News' },
+      { id: crypto.randomUUID(), title: 'The New York Times', url: 'https://www.nytimes.com', cat: 'News' },
+      { id: crypto.randomUUID(), title: 'Financial Times', url: 'https://www.ft.com', cat: 'News' },
+      { id: crypto.randomUUID(), title: 'CourtListener', url: 'https://www.courtlistener.com', cat: 'Research' },
+      { id: crypto.randomUUID(), title: 'Google Scholar', url: 'https://scholar.google.com', cat: 'Research' },
+      { id: crypto.randomUUID(), title: 'SSRN', url: 'https://papers.ssrn.com', cat: 'Research' },
+      { id: crypto.randomUUID(), title: 'JSTOR', url: 'https://www.jstor.org', cat: 'Research' },
+      { id: crypto.randomUUID(), title: 'ChatGPT', url: 'https://chat.openai.com', cat: 'Tools' },
+      { id: crypto.randomUUID(), title: 'GitHub', url: 'https://github.com', cat: 'Dev' }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      theme: 'auto',              // 'auto' | 'light' | 'dark' | 'eink'
+      openTarget: 'same',         // 'same' | 'new'
+      enableVisited: true,
+      fadeOpacity: 0.5,           // 0.2 - 0.9
+      showHighlight: true,
+      openOnEnter: true,
+      showFavicons: true
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const grid = $('#grid');
+    const q = $('#q');
+    const chipbar = $('#chipbar');
+
+    let links = loadLinks();
+    let settings = loadSettings();
+    applySettings();
+
+    const visitedKey = VISITED_PREFIX + todayKey();
+    let visitedSet = loadVisited();
+    cleanupVisited();
+
+    let activeCat = null;
+
+    function loadLinks(){
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return DEFAULT_LINKS.slice();
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr)? arr : DEFAULT_LINKS.slice();
+      } catch { return DEFAULT_LINKS.slice(); }
+    }
+    function saveLinks(){ localStorage.setItem(STORE_KEY, JSON.stringify(links)); }
+
+    function loadSettings(){
+      try{
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        return raw? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+      } catch { return { ...DEFAULT_SETTINGS }; }
+    }
+    function saveSettings(){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+    function applySettings(){
+      document.documentElement.style.setProperty('--visitedOpacity', String(settings.fadeOpacity));
+      document.body.classList.toggle('no-favicons', !settings.showFavicons);
+      document.body.classList.remove('theme-light','theme-dark','theme-eink');
+      if (settings.theme === 'light') document.body.classList.add('theme-light');
+      else if (settings.theme === 'dark') document.body.classList.add('theme-dark');
+      else if (settings.theme === 'eink') document.body.classList.add('theme-eink');
+    }
+
+    function todayKey(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}${m}${day}`; // local date
+    }
+
+    function loadVisited(){
+      try{
+        const arr = JSON.parse(localStorage.getItem(visitedKey)) || [];
+        return new Set(Array.isArray(arr)? arr : []);
+      } catch { return new Set(); }
+    }
+    function persistVisited(){ localStorage.setItem(visitedKey, JSON.stringify(Array.from(visitedSet))); }
+    function cleanupVisited(){
+      // Remove old daily keys to keep storage tidy
+      const keys = [];
+      for (let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if (k && k.startsWith(VISITED_PREFIX) && k !== visitedKey) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+    }
+
+    function domain(u){ try { return new URL(u).hostname.replace(/^www\./,''); } catch { return u; } }
+    function favicon(u){ const d = domain(u); return `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent('https://' + d)}`; }
+
+    function categories(){
+      const set = new Set(links.map(l => (l.cat||'').trim()).filter(Boolean));
+      return Array.from(set).sort();
+    }
+
+    function renderChips(){
+      chipbar.innerHTML = '';
+      const all = document.createElement('button');
+      all.className = 'chip' + (activeCat? '' : ' active');
+      all.textContent = 'All';
+      all.onclick = () => { activeCat = null; render(); };
+      chipbar.appendChild(all);
+      for(const c of categories()){
+        const b = document.createElement('button');
+        b.className = 'chip' + (activeCat===c? ' active':'');
+        b.textContent = c;
+        b.onclick = () => { activeCat = (activeCat===c? null : c); render(); };
+        chipbar.appendChild(b);
+      }
+    }
+
+    function filtered(){
+      const term = q.value.trim().toLowerCase();
+      let arr = links.slice();
+      if (activeCat) arr = arr.filter(l => (l.cat||'') === activeCat);
+      if (!term) return arr;
+      return arr.filter(l =>
+        (l.title||'').toLowerCase().includes(term) ||
+        (l.url||'').toLowerCase().includes(term) ||
+        (l.cat||'').toLowerCase().includes(term)
+      );
+    }
+
+    function render(){
+      const items = filtered();
+      grid.innerHTML = '';
+      items.forEach((l, i) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.dataset.id = l.id;
+        if (settings.enableVisited && visitedSet.has(l.id)) card.classList.add('visited');
+        card.innerHTML = `
+          <div class="favicon"><img src="${favicon(l.url)}" alt="" width="16" height="16" onerror="this.src='';this.parentElement.textContent='🌐'"/><span class="badge" title="Visited today">✓</span></div>
+          <div class="meta">
+            <div class="title">${escapeHTML(l.title)}</div>
+            <div class="url">${escapeHTML(domain(l.url))}${l.cat? ' · ' + escapeHTML(l.cat): ''}</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="act">
+            <div class="icon" data-action="open" title="Open (Enter)">↗</div>
+            <div class="icon" data-action="edit" title="Edit">✎</div>
+          </div>
+        `;
+
+        // Open anywhere on card except the action icons
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.act')) return; // icons handle their own
+          handleOpen(l, e);
+        });
+        card.addEventListener('auxclick', (e) => { // middle-click
+          if (e.button === 1) { e.preventDefault(); handleOpen(l, e, {middle:true}); }
+        });
+        card.addEventListener('dblclick', (e) => handleOpen(l, e));
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleOpen(l, e); });
+
+        const openBtn = card.querySelector('[data-action="open"]');
+        const editBtn = card.querySelector('[data-action="edit"]');
+        openBtn.addEventListener('click', (e) => handleOpen(l, e));
+        editBtn.addEventListener('click', () => showEdit(l));
+
+        grid.appendChild(card);
+      });
+      updateHighlight();
+    }
+
+    function escapeHTML(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
+
+    function handleOpen(link, e, opts={}){
+      const middle = !!opts.middle || e?.button === 1;
+      const meta = e && (e.metaKey || e.ctrlKey);
+      const openInNew = meta || middle || settings.openTarget === 'new';
+      if (openInNew) window.open(link.url, '_blank'); else location.href = link.url;
+      markVisited(link.id);
+    }
+
+    function markVisited(id){
+      if (!settings.enableVisited) return;
+      if (!visitedSet.has(id)){
+        visitedSet.add(id);
+        persistVisited();
+        // update just that card
+        const el = grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+        if (el) el.classList.add('visited');
+      }
+    }
+
+    // Add / Edit dialog
+    const editDialog = document.getElementById('editDialog');
+    const editForm = document.getElementById('editForm');
+    const dlgTitle = document.getElementById('dlgTitle');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const dlgClose = document.getElementById('dlgClose');
+    let editingId = null;
+
+    function showEdit(link){
+      editingId = link?.id || null;
+      dlgTitle.textContent = editingId? 'Edit Link' : 'Add Link';
+      $('#title').value = link?.title || '';
+      $('#url').value = link?.url || '';
+      $('#cat').value = link?.cat || '';
+      deleteBtn.hidden = !editingId;
+      editDialog.showModal();
+    }
+
+    $('#addBtn').onclick = () => showEdit(null);
+    $('#importBtn').onclick = () => importJSON();
+    $('#exportBtn').onclick = () => exportJSON();
+
+    cancelBtn.onclick = dlgClose.onclick = () => editDialog.close();
+    deleteBtn.onclick = () => {
+      links = links.filter(l => l.id !== editingId);
+      saveLinks(); render();
+      editDialog.close();
+    };
+
+    editForm.onsubmit = (e) => {
+      e.preventDefault();
+      const title = $('#title').value.trim();
+      const url = $('#url').value.trim();
+      const cat = $('#cat').value.trim();
+      if (!title || !url) return;
+      if (editingId){
+        const idx = links.findIndex(l => l.id === editingId);
+        if (idx >= 0) links[idx] = { ...links[idx], title, url, cat };
+      } else {
+        links.unshift({ id: crypto.randomUUID(), title, url, cat });
+      }
+      saveLinks(); render();
+      editDialog.close();
+      q.focus();
+    };
+
+    // Import / Export
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(links, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quickboard-links.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function importJSON(){
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = 'application/json';
+      input.onchange = () => {
+        const file = input.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const arr = JSON.parse(reader.result);
+            if(Array.isArray(arr)) { links = arr; saveLinks(); render(); renderChips(); }
+            else alert('Invalid JSON format');
+          } catch(err){ alert('Failed to import: ' + err.message); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    // Help dialog
+    const helpDialog = document.getElementById('helpDialog');
+    document.getElementById('helpBtn').onclick = () => helpDialog.showModal();
+    document.getElementById('helpClose').onclick = () => helpDialog.close();
+
+    // Settings dialog
+    const settingsDialog = document.getElementById('settingsDialog');
+    const settingsForm = document.getElementById('settingsForm');
+    const settingsClose = document.getElementById('settingsClose');
+    const settingsCancel = document.getElementById('settingsCancel');
+    const resetVisitedBtn = document.getElementById('resetVisitedBtn');
+
+    $('#settingsBtn').onclick = () => {
+      // load current values into form
+      $('#set_theme').value = settings.theme;
+      $('#set_openTarget').value = settings.openTarget;
+      $('#set_enableVisited').checked = !!settings.enableVisited;
+      $('#set_fadeOpacity').value = settings.fadeOpacity;
+      $('#fadeVal').textContent = settings.fadeOpacity.toFixed(2);
+      $('#set_showHighlight').checked = !!settings.showHighlight;
+      $('#set_openOnEnter').checked = !!settings.openOnEnter;
+      $('#set_showFavicons').checked = !!settings.showFavicons;
+      settingsDialog.showModal();
+    };
+
+    $('#set_fadeOpacity').addEventListener('input', (e)=>{
+      $('#fadeVal').textContent = Number(e.target.value).toFixed(2);
+    });
+
+    settingsForm.onsubmit = (e) => {
+      e.preventDefault();
+      settings.theme = $('#set_theme').value;
+      settings.openTarget = $('#set_openTarget').value;
+      settings.enableVisited = $('#set_enableVisited').checked;
+      settings.fadeOpacity = Number($('#set_fadeOpacity').value);
+      settings.showHighlight = $('#set_showHighlight').checked;
+      settings.openOnEnter = $('#set_openOnEnter').checked;
+      settings.showFavicons = $('#set_showFavicons').checked;
+      saveSettings(); applySettings(); render(); settingsDialog.close();
+    };
+    settingsClose.onclick = settingsCancel.onclick = () => settingsDialog.close();
+    resetVisitedBtn.onclick = () => { visitedSet.clear(); persistVisited(); render(); };
+
+    // Keyboard shortcuts & highlight logic
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' || e.key.toLowerCase() === 's') { e.preventDefault(); q.focus(); q.select(); return; }
+      if (e.key === '?') { e.preventDefault(); helpDialog.showModal(); return; }
+      if (e.key.toLowerCase() === 'e') { e.preventDefault(); showEdit(null); return; }
+      if (/^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1; const items = filtered(); const item = items[idx];
+        if (item) { e.preventDefault(); handleOpen(item, e); }
+      }
+      if (e.key === 'Enter' && settings.openOnEnter && document.activeElement !== q && !editDialog.open && !helpDialog.open && !settingsDialog.open) {
+        const first = filtered()[0]; if (first) handleOpen(first, e);
+      }
+    });
+
+    q.addEventListener('keydown', (e) => { if (e.key === 'Escape') { q.blur(); } });
+    q.addEventListener('input', updateHighlight);
+    q.addEventListener('focus', updateHighlight);
+    q.addEventListener('blur', () => { grid.querySelectorAll('.card').forEach(el => el.classList.remove('hl')); });
+
+    function updateHighlight(){
+      grid.querySelectorAll('.card').forEach(el => el.classList.remove('hl'));
+      if (!settings.showHighlight) return;
+      const term = q.value.trim();
+      if (document.activeElement === q && term !== ''){
+        const first = grid.querySelector('.card');
+        if (first) first.classList.add('hl');
+      }
+    }
+
+    // Initial render
+    render(); renderChips();
+  </script>
+</body>
+</html>
